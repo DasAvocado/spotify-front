@@ -4,6 +4,29 @@ const api = axios.create({
     baseURL: 'http://localhost:8085/api/v1' // Asegúrate de que el puerto de tu BFF sea este
 });
 
+// ==========================================
+// EL INTERCEPTOR: La magia de Axios
+// ==========================================
+api.interceptors.request.use(
+    (config) => {
+        // Antes de que cualquier petición salga, buscamos el token
+        const token = localStorage.getItem('miTokenJWT');
+        
+        // Si hay un token guardado, se lo pegamos en los Headers
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
+
+// ==========================================
+// RUTAS PÚBLICAS Y PRIVADAS
+// ==========================================
+
 export const getDashboardData = async () => {
     const response = await api.get('/dashboard');
     return response.data;
@@ -31,12 +54,22 @@ export const registerUser = async (userData) => {
 
 export const loginUser = async (credentials) => {
     const response = await api.post('/users/login', credentials);
+    
+    // Imprime la respuesta para verificar que el bff mande el token en el body
+    console.log("Respuesta del login en React:", response.data);
+    
+    // Si el bff modificado nos manda el token en 'response.data.token', lo guardamos:
+    if (response.data && response.data.token) {
+        localStorage.setItem('miTokenJWT', response.data.token);
+        console.log("¡Token guardado exitosamente en LocalStorage! ✅");
+    } else {
+        console.error("❌ El backend respondió, pero no venía la propiedad '.token' en los datos.");
+    }
+    
     return response.data;
 };
-
-// --- NUEVAS FUNCIONES DE PLAYLIST ---
+// --- FUNCIONES DE PLAYLIST ---
 export const createPlaylist = async (playlistData) => {
-    // Corregido: Ahora usa la instancia unificada de Axios
     const response = await api.post('/playlists', playlistData);
     return response.data;
 };
@@ -51,7 +84,7 @@ export const deletePlaylist = async (id) => {
     return response.data;
 };
 
-// --- NUEVAS FUNCIONES DE STREAMING ---
+// --- FUNCIONES DE STREAMING ---
 export const notifyStream = async (streamData) => {
     const response = await api.post('/streaming', streamData);
     return response.data;

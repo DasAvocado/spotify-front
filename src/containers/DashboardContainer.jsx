@@ -97,10 +97,13 @@ const DashboardContainer = () => {
         }).catch(() => alert("Error conectando al servidor"));
     };
 
+    // --- AQUÍ ESTÁ EL CAMBIO CLAVE ---
     const handleLogout = () => {
         setCurrentUser(null);
         setCurrentSongUrl(null); 
+        localStorage.removeItem('miTokenJWT'); // ¡Borramos el token al salir!
     };
+    // ----------------------------------
 
     const handleCreatePlaylist = (data) => {
         createPlaylist(data)
@@ -109,7 +112,6 @@ const DashboardContainer = () => {
     };
     
     const handleAddSongToPlaylist = (plId, sId) => {
-        // CORREGIDO: plId como Number (Long en Java) y sId como String (String en Java)
         addSongToPlaylist(Number(plId), String(sId))
             .then(() => { 
                 alert("¡Añadida con éxito!"); 
